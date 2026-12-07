@@ -1,0 +1,39 @@
+{
+  "name": "glyphjs",
+  "version": "0.1.0",
+  "description": "Behavior for server-rendered HTML with events and pure functions. Zero dependencies, no build step.",
+  "keywords": [
+    "html",
+    "server-rendered",
+    "progressive-enhancement",
+    "events",
+    "reducer",
+    "pure-functions",
+    "immutable",
+    "no-build",
+    "csp",
+    "zero-dependencies"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./persist": {
+      "types": "./src/persist.d.ts",
+      "default": "./src/persist.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./src/index.d.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "prepublishOnly": "npm test"
+  }
+}
