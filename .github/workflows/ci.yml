@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check the package has no dependencies
+        run: node -e "const p = require('./package.json'); const d = Object.keys({ ...p.dependencies, ...p.peerDependencies }); if (d.length) { console.error('Unexpected dependencies:', d.join(', ')); process.exit(1); }"
+      - name: Check both entry points import
+        run: node --input-type=module -e "await import('glyphjs'); await import('glyphjs/persist');"
+      - name: Preview the published files
+        run: npm pack --dry-run
