@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="GlyphJs — behavior for server-rendered HTML">
+  <defs>
+    <linearGradient id="o" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff5c1a"/><stop offset="1" stop-color="#ff9030"/></linearGradient>
+  </defs>
+  <g transform="translate(70 40) scale(0.32) translate(-290 -270)">
+    <path fill="#141414" d="M748 291L748 370Q748 405 715 425L455 545Q410 568 410 590L410 627L568 720L453 782L330 710Q305 695 305 665L305 575Q305 505 370 475Z"/>
+    <g fill="url(#o)"><path d="M486 923L486 868Q486 820 530 800L826 643L826 740Q826 770 795 785Z"/><path d="M676 505L765 462Q780 455 795 463L920 538Q952 560 952 600L952 668Q952 705 915 728L870 750L870 640Q870 620 850 610Z"/></g>
+    <path fill="#5b8a00" d="M627 528Q637 590 722 608Q637 626 627 690Q617 626 532 608Q617 590 627 528Z"/>
+  </g>
+  <g font-family="'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+    <text x="336" y="148" font-size="104" font-weight="800" letter-spacing="-4" fill="#141414">Glyph<tspan fill="url(#o)">Js</tspan></text>
+    <rect x="344" y="203" width="40" height="4" rx="2" fill="#5b8a00"/>
+    <text x="400" y="215" font-size="30" font-weight="500" fill="#5c5a57">Behavior for server-rendered HTML</text>
+  </g>
+</svg>
