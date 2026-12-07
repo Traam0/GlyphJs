@@ -5,10 +5,10 @@ GlyphJs adds behavior to HTML that is already complete. The server, or a static 
 ## Install
 
 ```sh
-npm install glyphjs
+npm install @traam0/glyphjs
 ```
 
-There is no build step. The package is native ES modules, so you can also serve `node_modules/glyphjs/src/` as is and import it by path.
+There is no build step. The package is native ES modules, so you can also serve `node_modules/@traam0/glyphjs/src/` as is and import it by path.
 
 ## 1. Render the HTML
 
@@ -32,12 +32,12 @@ Without JavaScript, the page still shows `3`.
 
 ```js
 // app.js
-import { start } from 'glyphjs';
+import { start } from '@traam0/glyphjs';
 
 start();
 ```
 
-Without a bundler, import by path instead: `import { start } from '/node_modules/glyphjs/src/index.js'`.
+Without a bundler, import by path instead: `import { start } from '/node_modules/@traam0/glyphjs/src/index.js'`.
 
 ## 3. Write the module
 

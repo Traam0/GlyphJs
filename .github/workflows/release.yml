@@ -41,13 +41,14 @@ jobs:
             npm pkg set "homepage=https://github.com/$GITHUB_REPOSITORY#readme" "bugs.url=https://github.com/$GITHUB_REPOSITORY/issues"
           fi
 
+      - name: Use an npm with trusted publishing
+        run: npm install -g npm@latest
+
       - name: Publish
         run: |
           tag=latest
           case "$GITHUB_REF_NAME" in *-*) tag=next ;; esac
-          npm publish --provenance --access public --tag "$tag"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          npm publish --access public --tag "$tag"
 
       - name: Create the GitHub release
         run: |

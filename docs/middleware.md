@@ -66,10 +66,10 @@ const logger = {
 
 ## Persistence
 
-`glyphjs/persist` is an adapter that saves state and restores it on mount.
+`@traam0/glyphjs/persist` is an adapter that saves state and restores it on mount.
 
 ```js
-import { persist, local } from 'glyphjs/persist';
+import { persist, local } from '@traam0/glyphjs/persist';
 
 export const middleware = [
   next => (next.text.length > 280 ? { ...next, text: next.text.slice(0, 280) } : next),

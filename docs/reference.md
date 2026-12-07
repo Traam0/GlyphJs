@@ -5,8 +5,8 @@ Full types live in [`src/index.d.ts`](../src/index.d.ts) and [`src/persist.d.ts`
 ## Exports
 
 ```js
-import { start, get, set, update, merge, push, remove, toggle } from 'glyphjs';
-import { persist, local, cookie, idb } from 'glyphjs/persist';
+import { start, get, set, update, merge, push, remove, toggle } from '@traam0/glyphjs';
+import { persist, local, cookie, idb } from '@traam0/glyphjs/persist';
 ```
 
 ### start

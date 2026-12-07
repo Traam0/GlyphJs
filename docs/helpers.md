@@ -3,7 +3,7 @@
 Pure, path-based immutable updates for reducers. Each returns the **same object** when nothing changed, which keeps change detection precise: views that read an untouched branch don't run again.
 
 ```js
-import { get, set, update, merge, push, remove, toggle } from 'glyphjs';
+import { get, set, update, merge, push, remove, toggle } from '@traam0/glyphjs';
 ```
 
 Paths are dot strings (`'user.address.city'`, `'items.0.done'`) or arrays of keys. `''` or `[]` is the root.

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/glyphjs"><img src="https://img.shields.io/npm/v/glyphjs?color=ff6a1f&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@traam0/glyphjs"><img src="https://img.shields.io/npm/v/@traam0/glyphjs?color=ff6a1f&label=npm" alt="npm version"></a>
   <img src="https://img.shields.io/badge/dependencies-0-5b8a00" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/build_step-none-5b8a00" alt="No build step">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-141414" alt="MIT license"></a>
@@ -54,7 +54,7 @@ export const view = {
 
 ```js
 // app.js
-import { start } from 'glyphjs';
+import { start } from '@traam0/glyphjs';
 
 start();
 ```
@@ -75,10 +75,10 @@ No classes, no instances, no templates in JavaScript. The `3` is already on the 
 ## Install
 
 ```sh
-npm install glyphjs
+npm install @traam0/glyphjs
 ```
 
-Without a bundler, serve the package and import it by path: `import { start } from '/node_modules/glyphjs/src/index.js'`.
+Without a bundler, serve the package and import it by path: `import { start } from '/node_modules/@traam0/glyphjs/src/index.js'`.
 
 ## At a glance
 
