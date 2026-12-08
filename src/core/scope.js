@@ -63,6 +63,8 @@ export function mount(root, mod) {
     signal => makeIo(signal, m => deliver(scope, m)),
     (err, key) => report(new Error(`[glyph] ${name}: task "${key}" failed: ${err?.message ?? err}`, { cause: err })),
     stats,
+    globalThis,
+    name,
   );
   bind(scope, toQueue);
   scopes.set(root, scope);

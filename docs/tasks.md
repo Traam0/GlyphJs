@@ -11,8 +11,8 @@ export const on = {
 export const tasks = {
   'input@query': {
     mode: 'latest',
+    debounce: 250,
     run: async (s, e, io) => {
-      await io.timer.delay(250);
       const res = await io.fetch(`/search?q=${encodeURIComponent(s.query)}`);
       io.emit('results', await res.json());
     },
@@ -20,7 +20,7 @@ export const tasks = {
 };
 ```
 
-A task is a function `(state, event, io)` or `{ mode, run }`. Its state argument is a snapshot from when it started, so results come back as events and a reducer merges them into the state as it is by then.
+A task is a function `(state, event, io)` or `{ mode, debounce, throttle, run }`. Its state argument is a snapshot from when it started, so results come back as events and a reducer merges them into the state as it is by then.
 
 ## Concurrency modes
 
@@ -31,14 +31,41 @@ A task is a function `(state, event, io)` or `{ mode, run }`. Its state argument
 | `queue` | run it after the current one, in order |
 | `parallel` | run both |
 
-`latest` plus `io.timer.delay` is a debounce. `drop` stops double submits. `queue` keeps saves in click order.
+`drop` stops double submits. `queue` keeps saves in click order. To wait for a pause in events, or to limit how often a task starts, see [Debounce and throttle](#debounce-and-throttle).
+
+## Debounce and throttle
+
+Two optional fields limit how often a task starts. Each key has its own timer, per component instance, like `mode`.
+
+`debounce: ms` waits for quiet. Each event restarts the timer. When `ms` pass with no new event, one run starts, with the state and event of the last one.
+
+```js
+export const tasks = {
+  'input@query': { mode: 'latest', debounce: 250, run: search },
+};
+```
+
+`throttle: ms` runs on the first event and ignores the rest for `ms`. There is no trailing run.
+
+```js
+export const tasks = {
+  scroll: { throttle: 100, run: track },
+};
+```
+
+Notes:
+
+- The values are positive numbers of milliseconds. Setting both on one task, or a bad value, is an error.
+- `mode` applies when a run starts. With `debounce` and `latest`, the run in flight is aborted when the next debounced run starts, not before.
+- A debounced run that has not started is not counted in `stats.tasks`.
+- When the component unmounts, pending debounced runs are cancelled.
 
 ## The io object
 
 | Member | Purpose |
 | --- | --- |
 | `emit(name, detail)` | raise an event on this scope (and bubble it to parents) |
-| `send(ref, event, detail)` | deliver an event to a child scope |
+| `send(refOrRefs, event, detail)` | deliver an event to a child scope, or to each of an array of refs |
 | `dispatch('store/event', detail)` | deliver an event to a store |
 | `fetch(input, init)` | `fetch` with `signal` attached |
 | `storage.get(key, fallback)` / `set` / `remove` | JSON in `localStorage`; never throws |
