@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-    <img src="docs/banner-light.svg" alt="GlyphJs — behavior for server-rendered HTML" width="640">
+    <img src="docs/banner-light.svg" alt="GlyphJs: behavior for server-rendered HTML" width="640">
   </picture>
 </p>
 
@@ -86,9 +86,10 @@ Without a bundler, serve the package and import it by path: `import { start } fr
 export const init = ({ root, refs, props }) => state;            // read the first state from the markup
 export const on = { 'input@query': (s, e) => nextState };        // pure reducers by event key
 export const view = { results: s => ({ list: { … } }) };         // pure patches by ref
-export const tasks = { 'input@query': { mode: 'latest', run } }; // side effects with io
+export const tasks = { 'input@query': { mode: 'latest', debounce: 250, run } }; // side effects with io
 export const uses = [cartStore];                                  // shared stores
 export const middleware = [(next, prev) => next];                 // approve, reject or adjust updates
+                                                                  // (validate, slice, log: @traam0/glyphjs/middleware)
 export const prevent = ['submit'];                                // default actions to prevent
 ```
 
@@ -102,7 +103,7 @@ export const prevent = ['submit'];                                // default act
 | [Views and patches](docs/views.md) | The patch vocabulary, precise updates, keyed lists |
 | [Tasks](docs/tasks.md) | Side effects, concurrency modes, the `io` object, cancellation |
 | [Stores](docs/stores.md) | Shared state across components |
-| [Middleware](docs/middleware.md) | Validation, guards, derived state, adapters, persistence |
+| [Middleware](docs/middleware.md) | Validation, guards, derived state, adapters, persistence, shipped middleware |
 | [Helpers](docs/helpers.md) | Path-based immutable updates |
 | [Loading](docs/loading.md) | `data-load` strategies, event replay, `start` options |
 | [Testing](docs/testing.md) | Testing components as plain functions |

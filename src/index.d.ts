@@ -36,8 +36,8 @@ export interface EventSnapshot<D = unknown> {
 
 /** Bubble a public event from this scope's root (`CustomEvent`, `bubbles: true`). */
 export interface EmitMessage { emit: string; detail?: unknown }
-/** Deliver `event` to the child scope whose root is ref `send`. */
-export interface SendMessage { send: string; event: string; detail?: unknown }
+/** Deliver `event` to the child scope(s) whose root is ref `send` (one ref or several). */
+export interface SendMessage { send: string | readonly string[]; event: string; detail?: unknown }
 /** Deliver to a store: `dispatch: 'cart/item-added'`. */
 export interface DispatchMessage { dispatch: `${string}/${string}`; detail?: unknown }
 export type Message = EmitMessage | SendMessage | DispatchMessage;
@@ -92,7 +92,7 @@ export interface Io {
   /** Aborted when the task is superseded or the scope unmounts. */
   readonly signal: AbortSignal;
   emit(name: string, detail?: unknown): void;
-  send(ref: string, event: string, detail?: unknown): void;
+  send(refs: string | readonly string[], event: string, detail?: unknown): void;
   dispatch(storeEvent: `${string}/${string}`, detail?: unknown): void;
   /** `fetch` with `signal` attached. */
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
@@ -113,7 +113,12 @@ export interface Io {
 
 export type TaskMode = 'latest' | 'queue' | 'drop' | 'parallel';
 export type TaskFn<S> = (state: Frozen<S>, event: EventSnapshot<any>, io: Io) => unknown;
-export type Task<S> = TaskFn<S> | { mode?: TaskMode; run: TaskFn<S> };
+/**
+ * A function, or an object with options. `debounce` (ms) starts the run once no
+ * new event arrived for that long; `throttle` (ms) starts on the first event and
+ * ignores the rest of the window. They cannot be combined.
+ */
+export type Task<S> = TaskFn<S> | { mode?: TaskMode; debounce?: number; throttle?: number; run: TaskFn<S> };
 
 /**
  * Pure. Runs after the reducer, before the state is committed:

@@ -1,12 +1,13 @@
 # Reference
 
-Full types live in [`src/index.d.ts`](../src/index.d.ts) and [`src/persist.d.ts`](../src/persist.d.ts).
+Full types live in [`src/index.d.ts`](../src/index.d.ts), [`src/persist.d.ts`](../src/persist.d.ts) and [`src/middleware.d.ts`](../src/middleware.d.ts).
 
 ## Exports
 
 ```js
 import { start, get, set, update, merge, push, remove, toggle } from '@traam0/glyphjs';
 import { persist, local, cookie, idb } from '@traam0/glyphjs/persist';
+import { validate, reject, log, slice } from '@traam0/glyphjs/middleware';
 ```
 
 ### start
@@ -20,6 +21,10 @@ See [Helpers](helpers.md).
 ### persist
 
 `persist(backend, { key?, pick? })` returns a middleware adapter. See [Persistence](middleware.md#persistence).
+
+### Shipped middleware
+
+`validate(rules, { into?, valid? })`, `reject(when)`, `log({ label?, filter?, logger? })` and `slice(path, ...entries)`. See [Shipped middleware](middleware.md#shipped-middleware).
 
 ## Attributes
 
@@ -39,7 +44,7 @@ See [Helpers](helpers.md).
 | `init` | `({ root, refs, props }) → state` |
 | `on` | `{ [key]: (state, event) → state \| [state, ...messages] }` |
 | `view` | `{ [ref]: (state, stores) → patch }` |
-| `tasks` | `{ [key]: (state, event, io) → any \| { mode, run } }` |
+| `tasks` | `{ [key]: (state, event, io) → any \| { mode, debounce, throttle, run } }` |
 | `uses` | `StoreModule[]` |
 | `middleware` | `Array<(next, prev, event, key) → state \| { update?, start?, commit? }>` |
 | `prevent` | `string[]` of event keys or types |
@@ -63,7 +68,7 @@ See [Helpers](helpers.md).
 
 ## Messages
 
-`{ emit, detail }`, `{ send, event, detail }`, `{ dispatch, detail }`. See [Messages](events.md#messages).
+`{ emit, detail }`, `{ send, event, detail }` (`send` is a ref or an array of refs), `{ dispatch, detail }`. See [Messages](events.md#messages).
 
 ## Patch keys
 
@@ -84,7 +89,10 @@ Every error starts with `[glyph]`, names the component (its `data-c`) and the ke
 | `reducer returned undefined` | a reducer forgot to return the state |
 | `middleware returned undefined` | an update hook forgot to return `next`, `prev` or a state |
 | `unknown message` | a reducer returned something other than `emit`, `send` or `dispatch` |
-| `cannot send … to …` | the target ref is not a child `data-c` element |
+| `cannot send … to …` | the target ref is not a child `data-c` element; with an array, nothing is delivered |
+| `send needs at least one ref` | `send` was an empty array |
+| `cannot have both debounce and throttle` | a task sets both; pick one |
+| `debounce must be a positive number` | `debounce` or `throttle` is not a number above 0 |
 | `no store for …` | the store is not listed in `uses` |
 | `view "x" has no data-ref="x"` | a view names a ref the markup does not have |
 | `unknown patch key` | a patch used a key outside the vocabulary |
