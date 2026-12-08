@@ -7,7 +7,7 @@ Full types live in [`src/index.d.ts`](../src/index.d.ts), [`src/persist.d.ts`](.
 ```js
 import { start, get, set, update, merge, push, remove, toggle } from '@traam0/glyphjs';
 import { persist, local, cookie, idb } from '@traam0/glyphjs/persist';
-import { validate, reject, log, slice } from '@traam0/glyphjs/middleware';
+import { validate, reject, log, slice, history, allow, derive, when, only, except } from '@traam0/glyphjs/middleware';
 ```
 
 ### start
@@ -24,7 +24,7 @@ See [Helpers](helpers.md).
 
 ### Shipped middleware
 
-`validate(rules, { into?, valid? })`, `reject(when)`, `log({ label?, filter?, logger? })` and `slice(path, ...entries)`. See [Shipped middleware](middleware.md#shipped-middleware).
+`validate(rules, { into?, valid? })`, `reject(when)`, `log({ label?, filter?, logger? })`, `slice(path, ...entries)`, `history({ undo?, redo?, limit?, field?, skip? })`, `allow(transitions, { field? })`, `derive(fields)`, `when(test, ...entries)`, `only(keys, ...entries)` and `except(keys, ...entries)`. Middleware objects may also carry `keys`, see [Keys owned by middleware](middleware.md#keys-owned-by-middleware). See [Shipped middleware](middleware.md#shipped-middleware).
 
 ## Attributes
 
@@ -46,7 +46,7 @@ See [Helpers](helpers.md).
 | `view` | `{ [ref]: (state, stores) → patch }` |
 | `tasks` | `{ [key]: (state, event, io) → any \| { mode, debounce, throttle, run } }` |
 | `uses` | `StoreModule[]` |
-| `middleware` | `Array<(next, prev, event, key) → state \| { update?, start?, commit? }>` |
+| `middleware` | `Array<(next, prev, event, key) → state \| { keys?, update?, start?, commit? }>` |
 | `prevent` | `string[]` of event keys or types |
 
 ## Store module

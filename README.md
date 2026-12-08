@@ -86,11 +86,11 @@ Without a bundler, serve the package and import it by path: `import { start } fr
 export const init = ({ root, refs, props }) => state;            // read the first state from the markup
 export const on = { 'input@query': (s, e) => nextState };        // pure reducers by event key
 export const view = { results: s => ({ list: { … } }) };         // pure patches by ref
-export const tasks = { 'input@query': { mode: 'latest', debounce: 250, run } }; // side effects with io
-export const uses = [cartStore];                                  // shared stores
-export const middleware = [(next, prev) => next];                 // approve, reject or adjust updates
-                                                                  // (validate, slice, log: @traam0/glyphjs/middleware)
-export const prevent = ['submit'];                                // default actions to prevent
+export const tasks = { 'input@query': { debounce: 250, run } };  // side effects with io
+export const uses = [cartStore];                                 // shared stores
+export const middleware = [(next, prev) => next];                // approve, reject or adjust updates
+                                                                 // (validate, history, slice, log: @traam0/glyphjs/middleware)
+export const prevent = ['submit'];                               // default actions to prevent
 ```
 
 ## Documentation
