@@ -141,6 +141,8 @@ export interface MiddlewareCtl<S = any> {
 }
 
 export interface MiddlewareObject<S = any> {
+  /** Event keys this middleware handles itself: they bind DOM listeners and reach `update` with no reducer, even when the state did not change. */
+  keys?: readonly string[];
   update?: UpdateHook<S>;
   /** Impure. On mount (components) or when the store is first used. */
   start?(ctl: MiddlewareCtl<S>): void;

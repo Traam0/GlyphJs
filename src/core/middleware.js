@@ -8,6 +8,12 @@ import { freeze, report } from './state.js';
 export const hooksOf = mod => (mod.middleware ?? []).map(m => (typeof m === 'function' ? { update: m } : m));
 
 /**
+ * Every event key owned by the hooks' `keys` fields: keys the middleware
+ * handles itself, with no reducer needed.
+ */
+export const ownedKeys = (hooks = []) => new Set(hooks.flatMap(h => h.keys ?? []));
+
+/**
  * Pure: pass a proposed update through the `update` hooks in order.
  * Each returns `next` (approve), `prev` (reject) or a new state (adjust).
  * `wrap` hands hooks guarded proxies so they cannot mutate either state.

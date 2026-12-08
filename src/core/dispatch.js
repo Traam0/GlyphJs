@@ -4,7 +4,7 @@ import { schedule } from './render.js';
 import { getStore, storeEvent } from './store.js';
 import { synthetic } from './event.js';
 import { hold } from './replay.js';
-import { pipe, commit } from './middleware.js';
+import { pipe, commit, ownedKeys } from './middleware.js';
 
 /** Mounted scopes by root element. */
 export const scopes = new Map();
@@ -69,19 +69,22 @@ export function run(job) {
   }
 }
 
+const same = s => s;
+
 /**
  * Reducer result → middleware → commit. Returns the messages to deliver, or
  * null when middleware rejected the update (its messages and task are dropped).
  * `job.reducer` is an internal update from a middleware's `ctl.update`.
  */
 function reduce(target, job, where, onChange) {
-  const r = job.reducer ?? target.mod.on?.[job.key];
+  const owned = ownedKeys(target.mw).has(job.key);
+  const r = job.reducer ?? target.mod.on?.[job.key] ?? (owned ? same : undefined);
   if (!r) return [];
   const wrap = s => proxy(target.ctx, s, OWN);
   const prev = target.state;
   const { state, messages } = normalize(r(wrap(prev), job.ev), prev, where);
   const wanted = freeze(state);
-  const next = wanted === prev ? prev : pipe(target.mw, wanted, prev, job.ev, job.key, wrap, where);
+  const next = wanted === prev && !owned ? prev : pipe(target.mw, wanted, prev, job.ev, job.key, wrap, where);
   if (next !== wanted) target.resync = true;
   if (next !== prev) {
     target.state = next;

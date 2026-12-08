@@ -1,4 +1,5 @@
 import { freeze } from './state.js';
+import { hooksOf, ownedKeys } from './middleware.js';
 
 /**
  * Event key syntax (provisional, isolated here):
@@ -17,7 +18,7 @@ export function parseKey(key) {
   return { type: key };
 }
 
-export const keysOf = mod => new Set([...Object.keys(mod.on ?? {}), ...Object.keys(mod.tasks ?? {})]);
+export const keysOf = mod => new Set([...Object.keys(mod.on ?? {}), ...Object.keys(mod.tasks ?? {}), ...ownedKeys(hooksOf(mod))]);
 
 /** Which scope root owns `el`? A child scope's root (data-c + data-ref) belongs to its parent. */
 export const owner = el => (el.hasAttribute('data-c') ? el.parentElement : el)?.closest('[data-c]') ?? null;
