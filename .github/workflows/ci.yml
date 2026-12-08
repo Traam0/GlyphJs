@@ -37,7 +37,7 @@ jobs:
           node-version: 24
       - name: Check the package has no dependencies
         run: node -e "const p = require('./package.json'); const d = Object.keys({ ...p.dependencies, ...p.peerDependencies }); if (d.length) { console.error('Unexpected dependencies:', d.join(', ')); process.exit(1); }"
-      - name: Check both entry points import
-        run: node --input-type=module -e "await import('@traam0/glyphjs'); await import('@traam0/glyphjs/persist');"
+      - name: Check the entry points import
+        run: node --input-type=module -e "await import('@traam0/glyphjs'); await import('@traam0/glyphjs/persist'); await import('@traam0/glyphjs/middleware');"
       - name: Preview the published files
         run: npm pack --dry-run

@@ -26,6 +26,10 @@
       "types": "./src/persist.d.ts",
       "default": "./src/persist.js"
     },
+    "./middleware": {
+      "types": "./src/middleware.d.ts",
+      "default": "./src/middleware.js"
+    },
     "./package.json": "./package.json"
   },
   "types": "./src/index.d.ts",
