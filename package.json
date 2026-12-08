@@ -1,6 +1,6 @@
 {
   "name": "@traam0/glyphjs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Behavior for server-rendered HTML with events and pure functions. Zero dependencies, no build step.",
   "keywords": [
     "html",
