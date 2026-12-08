@@ -75,11 +75,22 @@ export const on = {
 | --- | --- |
 | `{ emit: 'picker:change', detail }` | dispatch a bubbling `CustomEvent` from this scope's root |
 | `{ send: 'childRef', event: 'reset', detail }` | deliver `reset` to the child scope whose root is ref `childRef` |
+| `{ send: ['a', 'b'], event: 'reset', detail }` | deliver `reset` to each listed child, in array order |
 | `{ dispatch: 'cart/item-added', detail }` | deliver `item-added` to the `cart` store |
 
 Messages are delivered after the state is committed. If [middleware](middleware.md) rejects the update, its messages are dropped too.
 
 A `send` to a child whose module has not loaded yet is held, the child is loaded, and the event is delivered once it mounts.
+
+`send` takes one ref or a non-empty array of refs:
+
+```js
+export const on = {
+  'click@reset': s => [s, { send: ['adults', 'kids', 'infants'], event: 'reset', detail: { count: 0 } }],
+};
+```
+
+All refs are checked before anything is delivered. If one is not a child `data-c` element, GlyphJs throws an error naming it and no child gets the event. An empty array is an error too. Duplicates are removed, keeping the first. Every child receives the same frozen event.
 
 ## Order of operations
 

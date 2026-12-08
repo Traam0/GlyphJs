@@ -41,8 +41,21 @@ export function normalize(res, prev, where) {
     if (!m || !(m.emit || m.send || m.dispatch)) {
       throw new Error(`[glyph] ${where}: unknown message ${JSON.stringify(m)}; use { emit }, { send, event } or { dispatch }`);
     }
+    if (m.send) refsOf(m.send, where);
   }
   return { state, messages };
+}
+
+/**
+ * The refs a `send` names: one string or an array of strings, duplicates
+ * removed (first occurrence wins).
+ */
+export function refsOf(send, where) {
+  const list = Array.isArray(send) ? send : [send];
+  if (!list.every(r => typeof r === 'string' && r)) {
+    throw new Error(`[glyph] ${where}: send must be a ref name or an array of ref names; got ${JSON.stringify(send)}`);
+  }
+  return [...new Set(list)];
 }
 
 /** Classify a message: 'emit' | 'send' | 'dispatch'. */
@@ -104,13 +117,19 @@ export function deliver(scope, m) {
   if (kind === 'emit') {
     scope.root.dispatchEvent(new CustomEvent(m.emit, { bubbles: true, detail: freeze(m.detail) }));
   } else if (kind === 'send') {
-    const el = scope.refs[m.send];
-    if (!el?.hasAttribute?.('data-c')) {
-      throw new Error(`[glyph] ${scope.name}: cannot send "${m.event}" to "${m.send}"; it must be a data-ref on a child data-c element`);
-    }
+    if (Array.isArray(m.send) && !m.send.length) throw new Error(`[glyph] ${scope.name}: send needs at least one ref; got []`);
+    const els = refsOf(m.send, scope.name).map(ref => {
+      const el = scope.refs[ref];
+      if (!el?.hasAttribute?.('data-c')) {
+        throw new Error(`[glyph] ${scope.name}: cannot send "${m.event}" to "${ref}"; it must be a data-ref on a child data-c element`);
+      }
+      return el;
+    });
     const ev = synthetic(m.event, m.detail);
-    const child = scopes.get(el);
-    child ? enqueue({ scope: child, key: m.event, ev }) : hold(el, c => enqueue({ scope: c, key: m.event, ev }));
+    for (const el of els) {
+      const child = scopes.get(el);
+      child ? enqueue({ scope: child, key: m.event, ev }) : hold(el, c => enqueue({ scope: c, key: m.event, ev }));
+    }
   } else {
     const se = storeEvent(m.dispatch);
     const store = se && getStore(se.store);

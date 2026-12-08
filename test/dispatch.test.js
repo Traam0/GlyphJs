@@ -112,3 +112,57 @@ test('unmounted scopes ignore queued jobs', () => {
   enqueue({ scope: s, key: 'x', ev: synthetic('x') });
   assert.deepEqual(s.state, {});
 });
+
+function parentWith(names, mod = {}) {
+  const parent = fakeScope('card', mod);
+  const order = [];
+  const roots = {};
+  for (const n of names) {
+    const root = { hasAttribute: () => true };
+    const child = fakeScope(n, { on: { reset: (st, e) => (order.push([n, e]), { ...st, n: 0 }) } }, { n: 5 });
+    scopes.set(root, child);
+    roots[n] = root;
+  }
+  parent.refs = roots;
+  const cleanup = () => Object.values(roots).forEach(r => scopes.delete(r));
+  return { parent, order, cleanup };
+}
+
+test('send accepts an array: delivered in order, duplicates once, one shared snapshot', () => {
+  const { parent, order, cleanup } = parentWith(['adults', 'kids', 'infants']);
+  try {
+    deliver(parent, { send: ['kids', 'adults', 'kids', 'infants'], event: 'reset', detail: { a: 1 } });
+    assert.deepEqual(order.map(o => o[0]), ['kids', 'adults', 'infants']);
+    assert.equal(order[0][1], order[1][1]);
+    assert.ok(Object.isFrozen(order[0][1].detail));
+  } finally {
+    cleanup();
+  }
+});
+
+test('send array through a reducer reaches every child', () => {
+  const { parent, order, cleanup } = parentWith(['a', 'b'], { on: { go: st => [st, { send: ['a', 'b'], event: 'reset' }] } });
+  try {
+    enqueue({ scope: parent, key: 'go', ev: synthetic('go') });
+    assert.deepEqual(order.map(o => o[0]), ['a', 'b']);
+  } finally {
+    cleanup();
+  }
+});
+
+test('send array is all-or-nothing: one bad ref delivers nothing', () => {
+  const { parent, order, cleanup } = parentWith(['a', 'b']);
+  try {
+    assert.throws(() => deliver(parent, { send: ['a', 'nope', 'b'], event: 'reset' }), /\[glyph\] card: cannot send "reset" to "nope"/);
+    assert.deepEqual(order, []);
+  } finally {
+    cleanup();
+  }
+});
+
+test('send with an empty array or non-string entries throws', () => {
+  const s = fakeScope('card', {});
+  assert.throws(() => deliver(s, { send: [], event: 'x' }), /\[glyph\] card: send needs at least one ref; got \[\]/);
+  assert.throws(() => normalize([{}, { send: ['a', 1], event: 'x' }], {}, 'card "go"'), /\[glyph\] card "go": send must be a ref name or an array of ref names/);
+  assert.deepEqual(normalize([{}, { send: ['a', 'b'], event: 'x' }], {}, 'x').messages.length, 1);
+});
